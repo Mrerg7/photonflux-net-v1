@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://photonflux.net/sitemap-index.xml
