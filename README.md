@@ -44,7 +44,7 @@ No Worker script or `@astrojs/cloudflare` adapter is required.
 
 Production target: **https://photonflux.net**
 
-CTA routes to: `sales@desertrich.com`
+CTA routes to: `erg@photonflux.net`
 
 ## Notes
 
