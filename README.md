@@ -1,6 +1,6 @@
 # PhotonFlux.net
 
-Mysterious, image-driven static site built with **Astro 7** + **Tailwind CSS 4**, deployed as pure **Cloudflare Workers Static Assets** (no adapter, assets-only).
+Mysterious, image-driven static site built with **Astro 7** + **Tailwind CSS 4**, deployed on **Cloudflare Workers Static Assets** with a lightweight redirect worker for canonical URL enforcement.
 
 ## Stack
 
@@ -31,14 +31,7 @@ npm run deploy
 npx wrangler deploy
 ```
 
-`wrangler.toml` is configured for assets-only:
-
-```toml
-[assets]
-directory = "./dist"
-```
-
-No Worker script or `@astrojs/cloudflare` adapter is required.
+`wrangler.toml` serves static assets and runs a small redirect worker that 301s `www`, `http`, and `/index.html` requests to the canonical `https://photonflux.net/` URL.
 
 ## Domain
 

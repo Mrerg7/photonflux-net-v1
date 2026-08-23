@@ -15,7 +15,20 @@ const {
   noindex = false,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const SITE_ORIGIN = 'https://photonflux.net';
+
+function normalizeCanonicalPath(pathname: string): string {
+  let path = pathname || '/';
+  if (path.endsWith('/index.html')) {
+    path = path.slice(0, -'/index.html'.length) || '/';
+  }
+  if (path !== '/' && !path.endsWith('/')) {
+    path = `${path}/`;
+  }
+  return path;
+}
+
+const canonicalURL = `${SITE_ORIGIN}${normalizeCanonicalPath(Astro.url.pathname)}`;
 const siteName = 'photonflux.net';
 const ogImage = image;
 ---
@@ -31,7 +44,11 @@ const ogImage = image;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="google-site-verification" content="Cm4xaVt4sqHUkXH-MUwbM7w9hWYkUcP2nCVLRUkKwtQ" />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    )}
     <link rel="canonical" href={canonicalURL} />
 
     <!-- Icons -->
@@ -67,13 +84,13 @@ const ogImage = image;
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": siteName,
-      "url": "https://photonflux.net",
+      "url": canonicalURL,
       "description": description || "PhotonFlux",
       "image": ogImage,
       "publisher": {
         "@type": "Organization",
         "name": "PhotonFlux",
-        "url": "https://photonflux.net",
+        "url": SITE_ORIGIN,
         "email": "erg@photonflux.net"
       }
     })} />

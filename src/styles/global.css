@@ -14,6 +14,8 @@
 html {
   @apply bg-[var(--color-void)] text-[var(--color-ghost)] antialiased;
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
