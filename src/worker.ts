@@ -4,18 +4,28 @@ interface Env {
   ASSETS: Fetcher;
 }
 
+/** True for HTML-like paths that should use a trailing slash. Asset files keep their extension. */
+function isHtmlPath(pathname: string): boolean {
+  if (pathname === '/' || pathname.endsWith('/')) return true;
+  if (pathname.endsWith('/index.html') || pathname.endsWith('.html') || pathname.endsWith('.htm')) {
+    return true;
+  }
+  // Paths with a file extension (e.g. .css, .js, .svg) are assets — do not force a slash.
+  const lastSegment = pathname.split('/').pop() ?? '';
+  return !lastSegment.includes('.');
+}
+
 function toCanonicalUrl(requestUrl: URL): URL {
   const canonical = new URL(requestUrl.toString());
   canonical.protocol = 'https:';
   canonical.hostname = CANONICAL_HOST;
-  // Drop fragments; keep query for deep links but normalize path.
   canonical.hash = '';
 
   if (canonical.pathname.endsWith('/index.html')) {
     canonical.pathname = canonical.pathname.slice(0, -'/index.html'.length) || '/';
   }
 
-  if (canonical.pathname !== '/' && !canonical.pathname.endsWith('/')) {
+  if (isHtmlPath(canonical.pathname) && canonical.pathname !== '/' && !canonical.pathname.endsWith('/')) {
     canonical.pathname = `${canonical.pathname}/`;
   }
 
@@ -32,21 +42,32 @@ export default {
       url.hostname.toLowerCase() !== CANONICAL_HOST ||
       (hostHeader != null && hostHeader !== CANONICAL_HOST);
 
+    // Only normalize trailing slashes for HTML routes — never for hashed assets.
+    const pathMismatch = isHtmlPath(url.pathname) && url.pathname !== canonical.pathname;
+
     const needsRedirect =
       url.protocol !== 'https:' ||
       hostMismatch ||
-      url.pathname !== canonical.pathname;
+      pathMismatch;
 
     if (needsRedirect) {
-      // Preserve query string on the canonical host/path.
       const location = new URL(canonical.toString());
+      // For asset paths that only need host/protocol fixes, keep the original pathname.
+      if (!isHtmlPath(url.pathname)) {
+        location.pathname = url.pathname;
+      }
       location.search = url.search;
       return Response.redirect(location.toString(), 301);
     }
 
     const assetResponse = await env.ASSETS.fetch(request);
+    const contentType = assetResponse.headers.get('content-type') ?? '';
 
-    // Reinforce canonical for crawlers even when serving the apex page.
+    // Canonical Link header only on HTML documents.
+    if (!contentType.includes('text/html')) {
+      return assetResponse;
+    }
+
     const headers = new Headers(assetResponse.headers);
     headers.set('Link', `<${canonical.origin}${canonical.pathname}>; rel="canonical"`);
     headers.set('X-Robots-Tag', 'index, follow, max-image-preview:large');

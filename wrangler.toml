@@ -18,4 +18,5 @@ binding = "ASSETS"
 # Required: without this, matching assets are served and the Worker never runs,
 # so www/http canonical redirects never fire.
 run_worker_first = true
-html_handling = "force-trailing-slash"
+# auto-trailing-slash: HTML gets consistent slashes; .css/.js assets are left alone.
+html_handling = "auto-trailing-slash"
