@@ -31,7 +31,7 @@ npm run deploy
 npx wrangler deploy
 ```
 
-`wrangler.toml` serves static assets and runs a small redirect worker that 301s `www`, `http`, and `/index.html` requests to the canonical `https://photonflux.net/` URL.
+`wrangler.toml` serves static assets with `run_worker_first = true` so a redirect Worker always runs before assets. It 301s `www`, non-HTTPS, and `/index.html` requests to the canonical `https://photonflux.net/` URL, and attaches both `photonflux.net` and `www.photonflux.net` as custom domains.
 
 ## Domain
 

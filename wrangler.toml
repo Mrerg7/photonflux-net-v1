@@ -3,6 +3,19 @@ name = "photonflux-net-v1"
 main = "src/worker.ts"
 compatibility_date = "2026-08-11"
 
+# Both hostnames must hit this Worker so www can 301 to apex.
+[[routes]]
+pattern = "photonflux.net"
+custom_domain = true
+
+[[routes]]
+pattern = "www.photonflux.net"
+custom_domain = true
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+# Required: without this, matching assets are served and the Worker never runs,
+# so www/http canonical redirects never fire.
+run_worker_first = true
+html_handling = "force-trailing-slash"
