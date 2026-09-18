@@ -21,8 +21,8 @@ function toCanonicalUrl(requestUrl: URL): URL {
   canonical.hostname = CANONICAL_HOST;
   canonical.hash = '';
 
-  if (canonical.pathname.endsWith('/index.html')) {
-    canonical.pathname = canonical.pathname.slice(0, -'/index.html'.length) || '/';
+  if (canonical.pathname.endsWith('/index.html') || canonical.pathname.endsWith('/index.htm')) {
+    canonical.pathname = canonical.pathname.slice(0, canonical.pathname.lastIndexOf('/')) || '/';
   }
 
   if (isHtmlPath(canonical.pathname) && canonical.pathname !== '/' && !canonical.pathname.endsWith('/')) {
