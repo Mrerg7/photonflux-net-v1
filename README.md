@@ -37,7 +37,7 @@ npx wrangler deploy
 
 Production target: **https://photonflux.net**
 
-CTA routes to: `erg@photonflux.net`
+CTA routes to: `sales@desertrich.com`
 
 ## Notes
 
